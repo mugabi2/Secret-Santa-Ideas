@@ -37,7 +37,7 @@ def render():
     recent=sorted(enrolled,key=lambda p:p["enrolled_at"] or "",reverse=True)[:5]
     for p in recent:
         st.text((p["animal_codename"] or "Mystery animal"))
-    if not recent: st.caption("Be the first to join the safari!")
+    if not recent: st.caption("No enrollments yet.")
     st.divider()
     pid=st.session_state.get("participant_id")
     if pid and pid in names:
