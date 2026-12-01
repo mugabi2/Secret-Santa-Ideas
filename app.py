@@ -7,7 +7,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from supabase import create_client
 
-st.set_page_config(page_title="DIP Secret Santa", page_icon="🎄", layout="centered")
+st.set_page_config(page_title="DIP Secret Santa", layout="centered")
 ANIMALS = """Secretarybird|African Leopard|Honey Badger|Silverback Gorilla|Black Mamba|African Lion|Cheetah|African Elephant|White Rhino|Black Rhino|Hippopotamus|Giraffe|Plains Zebra|Mountain Zebra|African Buffalo|Wildebeest|Impala|Kudu|Eland|Topi|Waterbuck|Bushbuck|Sitatunga|Oryx|Springbok|Gazelle|Warthog|Bush Pig|Meerkat|Caracal|Serval|African Civet|Genet|Aardvark|Pangolin|Porcupine|Rock Hyrax|Bat-eared Fox|Jackal|Spotted Hyena|Striped Hyena|African Wild Dog|Nile Crocodile|Monitor Lizard|Shoebill|Crowned Crane|African Fish Eagle|Martial Eagle|Bateleur|Ostrich|Marabou Stork|Kingfisher|Hornbill|Turaco|Flamingo|Pelican|Otter|Chimpanzee|Colobus Monkey|Baboon|Vervet Monkey|Duiker|Bongo|Okapi|Giant Forest Hog|Sable Antelope""".split("|")
 ph = PasswordHasher()
 @st.cache_resource
@@ -25,7 +25,7 @@ def fields(defaults=None):
 def clean(gifts):
     return [g.strip() for g in gifts if g.strip()]
 def render():
-    st.title("🎄 DIP Secret Santa 2026")
+    st.title("DIP Secret Santa 2026")
     st.caption("Less guessing. Better gifting. Minimum gift value: UGX 100,000.")
     people = db().table("participants").select("participant_id,full_name,is_enrolled,animal_codename,enrolled_at").order("full_name").execute().data
     names = {p["participant_id"]:p["full_name"] for p in people}
@@ -36,7 +36,7 @@ def render():
     st.markdown("**Recently enrolled**")
     recent=sorted(enrolled,key=lambda p:p["enrolled_at"] or "",reverse=True)[:5]
     for p in recent:
-        st.text("✓ "+(p["animal_codename"] or "Mystery animal"))
+        st.text((p["animal_codename"] or "Mystery animal"))
     if not recent: st.caption("Be the first to join the safari!")
     st.divider()
     pid=st.session_state.get("participant_id")
@@ -65,7 +65,7 @@ def render():
         if not assignments:
             st.warning("No assignment found. Contact the organizer."); return
         rid=assignments[0]["recipient_id"]
-        st.subheader("🎁 "+names.get(rid,"Your recipient")+"'s wishlist")
+        st.subheader(""+names.get(rid,"Your recipient")+"'s wishlist")
         target=next((p for p in people if p["participant_id"]==rid),None)
         gifts=get_gifts(rid) if target and target["is_enrolled"] else []
         if gifts:
@@ -95,7 +95,7 @@ def render():
     with st.form("enroll"):
         recipient=st.selectbox("Who are you buying a Christmas gift for?",[p for p in names if p!=chosen],format_func=names.get,index=None,placeholder="Select your assigned recipient",help="Select the person assigned to you during the Secret Santa draw.")
         st.divider()
-        st.subheader("🎁 My Christmas Wishlist")
+        st.subheader("My Christmas Wishlist")
         st.markdown("**What I wish to receive from my Secret Santa.**")
         st.caption("Enter gifts you would personally love to receive, not gifts you plan to buy for your recipient.")
         gifts=fields()
