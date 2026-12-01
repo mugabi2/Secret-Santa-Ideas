@@ -21,7 +21,7 @@ def get_gifts(pid):
     return db().table("wishlist").select("gift_name,preference_rank").eq("participant_id",pid).order("preference_rank").execute().data
 def fields(defaults=None):
     defaults = defaults or []
-    return [st.text_input(f"Gift {i+1}" + (" *" if i==0 else " (optional)"),value=defaults[i] if i<len(defaults) else "",max_chars=250,key=f"gift_{i}") for i in range(3)]
+    return [st.text_input(f"My gift preference {i+1}" + (" (required)" if i==0 else " (optional)"),value=defaults[i] if i<len(defaults) else "",max_chars=250,key=f"gift_{i}") for i in range(3)]
 def clean(gifts):
     return [g.strip() for g in gifts if g.strip()]
 def render():
@@ -50,8 +50,9 @@ def render():
         own=get_gifts(pid)
         if not own:
             st.warning("Submit your own wishlist to unlock your recipient.")
-        with st.expander("My wishlist",expanded=not own):
+        with st.expander("My Christmas Wishlist",expanded=not own):
             with st.form("edit"):
+                st.markdown("**What I wish to receive from my Secret Santa.**")
                 gifts=fields([g["gift_name"] for g in own])
                 save=st.form_submit_button("Save wishlist")
             if save:
@@ -92,9 +93,14 @@ def render():
             st.session_state["pending_hash"]=ph.hash(pin_material(pin))
     if st.session_state.get("pending_id")!=chosen: return
     with st.form("enroll"):
-        recipient=st.selectbox("Who did you pick?",[p for p in names if p!=chosen],format_func=names.get,index=None)
+        recipient=st.selectbox("Who are you buying a Christmas gift for?",[p for p in names if p!=chosen],format_func=names.get,index=None,placeholder="Select your assigned recipient",help="Select the person assigned to you during the Secret Santa draw.")
+        st.divider()
+        st.subheader("🎁 My Christmas Wishlist")
+        st.markdown("**What I wish to receive from my Secret Santa.**")
+        st.caption("Enter gifts you would personally love to receive, not gifts you plan to buy for your recipient.")
         gifts=fields()
-        submit=st.form_submit_button("Enroll & reveal wishlist",type="primary")
+        st.caption("Minimum gift budget: UGX 100,000")
+        submit=st.form_submit_button("Submit my wishlist & reveal my recipient’s wishlist",type="primary")
     if submit:
         if not recipient or not gifts[0].strip(): st.error("Choose your recipient and enter at least one gift."); return
         used={p["animal_codename"] for p in enrolled}
